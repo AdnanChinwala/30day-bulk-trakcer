@@ -1,0 +1,745 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>30-Day Bulk Challenge</title>
+<style>
+  :root{
+    --bg:#0a0b0a;
+    --bg-elev:#131513;
+    --card:#15170f0f;
+    --card-bg:#14160f0a;
+    --card-solid:#131511;
+    --card-solid2:#181b13;
+    --border:#22261c;
+    --green:#3ddc72;
+    --green-dim:#2a9d54;
+    --green-glow: rgba(61,220,114,0.35);
+    --text:#f4f6f2;
+    --text-dim:#9aa295;
+    --text-faint:#5c6357;
+    --red:#e5484d;
+    --yellow:#e0c341;
+    --radius:16px;
+    --radius-sm:10px;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:
+      radial-gradient(circle at 15% 0%, #0f1a10 0%, transparent 45%),
+      radial-gradient(circle at 100% 20%, #0d130d 0%, transparent 40%),
+      var(--bg);
+    color:var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+    min-height:100vh;
+    padding-bottom:90px;
+  }
+  .container{
+    max-width:520px;
+    margin:0 auto;
+    padding:20px 16px 8px;
+  }
+  h1,h2,h3,p{margin:0;}
+  .top-row{
+    display:flex; align-items:center; justify-content:space-between;
+    margin-bottom:18px;
+  }
+  .brand{
+    font-size:13px; letter-spacing:.14em; text-transform:uppercase; color:var(--text-dim); font-weight:600;
+  }
+  .brand b{color:var(--green);}
+  .icon-btn{
+    background:var(--card-solid); border:1px solid var(--border); color:var(--text-dim);
+    width:36px; height:36px; border-radius:10px; display:flex; align-items:center; justify-content:center;
+    cursor:pointer; font-size:16px;
+  }
+  .icon-btn:active{transform:scale(.94);}
+
+  /* Cards */
+  .card{
+    background: linear-gradient(180deg, #14160f, #101210);
+    border:1px solid var(--border);
+    border-radius:var(--radius);
+    padding:18px;
+    margin-bottom:14px;
+    position:relative;
+    overflow:hidden;
+  }
+  .card::before{
+    content:"";
+    position:absolute; inset:0;
+    background: radial-gradient(500px 120px at 20% -20%, var(--green-glow), transparent 60%);
+    opacity:.12; pointer-events:none;
+  }
+
+  .hero-top{display:flex; justify-content:space-between; align-items:flex-start;}
+  .hero-label{font-size:11px; letter-spacing:.12em; text-transform:uppercase; color:var(--text-dim); font-weight:700;}
+  .hero-day{font-size:34px; font-weight:800; letter-spacing:-0.02em; margin-top:2px;}
+  .hero-day span{color:var(--text-dim); font-size:20px; font-weight:600;}
+  .streak-pill{
+    display:flex; align-items:center; gap:6px;
+    background:rgba(61,220,114,0.09); border:1px solid rgba(61,220,114,0.35);
+    color:var(--green); padding:7px 12px; border-radius:999px; font-weight:700; font-size:13px;
+    white-space:nowrap;
+  }
+
+  .bar-track{
+    width:100%; height:9px; border-radius:999px; background:#1c1f18; overflow:hidden; margin-top:12px;
+    border:1px solid #21251c;
+  }
+  .bar-fill{
+    height:100%; border-radius:999px;
+    background: linear-gradient(90deg, var(--green-dim), var(--green));
+    box-shadow: 0 0 12px var(--green-glow);
+    transition: width .6s cubic-bezier(.22,.9,.3,1);
+    width:0%;
+  }
+  .bar-sub{display:flex; justify-content:space-between; margin-top:8px; font-size:12px; color:var(--text-dim);}
+  .bar-pct{font-size:12px; color:var(--green); font-weight:700;}
+
+  /* Today card */
+  .today-head{display:flex; justify-content:space-between; align-items:center;}
+  .today-title{font-size:13px; letter-spacing:.1em; text-transform:uppercase; color:var(--text-dim); font-weight:700;}
+  .today-pct{font-size:28px; font-weight:800;}
+  .today-count{font-size:12px; color:var(--text-dim); margin-top:2px;}
+
+  /* Stat row */
+  .stat-row{display:flex; gap:12px; margin-bottom:14px;}
+  .stat-card{
+    flex:1; background:var(--card-solid); border:1px solid var(--border); border-radius:var(--radius-sm);
+    padding:12px 14px;
+  }
+  .stat-label{font-size:10px; letter-spacing:.1em; text-transform:uppercase; color:var(--text-faint); font-weight:700;}
+  .stat-value{font-size:19px; font-weight:800; margin-top:4px;}
+  .stat-value.green{color:var(--green);}
+
+  /* Level card */
+  .level-badge{
+    display:inline-flex; align-items:center; justify-content:center;
+    width:44px; height:44px; border-radius:12px;
+    background:linear-gradient(145deg, #1c2417, #0f120d);
+    border:1px solid rgba(61,220,114,0.4);
+    font-weight:800; font-size:16px; color:var(--green);
+    box-shadow:0 0 16px var(--green-glow);
+  }
+  .level-row{display:flex; align-items:center; gap:12px;}
+  .level-info{flex:1;}
+  .level-title{font-weight:800; font-size:15px;}
+  .level-sub{font-size:12px; color:var(--text-dim); margin-top:2px;}
+
+  /* Section headers */
+  .section-label{
+    font-size:11px; letter-spacing:.14em; text-transform:uppercase; color:var(--text-faint);
+    font-weight:800; margin:18px 0 8px 4px;
+  }
+
+  /* Task list */
+  .task{
+    display:flex; align-items:center; gap:12px;
+    padding:13px 14px; border-radius:var(--radius-sm);
+    background:var(--card-solid); border:1px solid var(--border);
+    margin-bottom:8px; cursor:pointer; user-select:none;
+    transition: border-color .2s, background .2s;
+  }
+  .task:active{transform:scale(.985);}
+  .task.done{
+    border-color:rgba(61,220,114,0.45);
+    background:linear-gradient(180deg, rgba(61,220,114,0.08), rgba(61,220,114,0.02));
+  }
+  .task-emoji{font-size:19px; width:24px; text-align:center;}
+  .task-label{flex:1; font-size:14.5px; font-weight:600; color:var(--text);}
+  .task.done .task-label{color:var(--text);}
+  .task-xp{font-size:11px; color:var(--text-faint); font-weight:700;}
+  .task.done .task-xp{color:var(--green-dim);}
+  .checkmark{
+    width:23px; height:23px; border-radius:7px; border:1.6px solid #3a4032; flex-shrink:0;
+    display:flex; align-items:center; justify-content:center; font-size:13px; color:transparent;
+    transition:all .18s;
+  }
+  .task.done .checkmark{background:var(--green); border-color:var(--green); color:#06120a;}
+
+  /* Numeric tasks */
+  .task.numeric{flex-direction:column; align-items:stretch; cursor:default;}
+  .numeric-top{display:flex; align-items:center; gap:12px; width:100%;}
+  .numeric-inputs{display:flex; align-items:center; gap:8px; margin-top:10px;}
+  .numeric-inputs input{
+    flex:1; background:var(--bg-elev); border:1px solid var(--border); color:var(--text);
+    font-size:16px; font-weight:700; padding:9px 10px; border-radius:8px; width:100%;
+    -moz-appearance: textfield;
+  }
+  .numeric-inputs input::-webkit-outer-spin-button,
+  .numeric-inputs input::-webkit-inner-spin-button{ -webkit-appearance:none; margin:0; }
+  .numeric-unit{font-size:12px; color:var(--text-dim); font-weight:700; white-space:nowrap;}
+  .numeric-target{font-size:11px; color:var(--text-faint); margin-top:6px;}
+  .mini-bar{height:6px; border-radius:999px; background:#1c1f18; margin-top:8px; overflow:hidden; border:1px solid #21251c;}
+  .mini-bar-fill{height:100%; background:linear-gradient(90deg,var(--green-dim),var(--green)); transition:width .5s ease;}
+
+  /* Calendar grid */
+  .cal-grid{display:grid; grid-template-columns:repeat(7,1fr); gap:6px;}
+  .cal-cell{
+    aspect-ratio:1; border-radius:8px; display:flex; align-items:center; justify-content:center;
+    font-size:11px; font-weight:800; border:1px solid var(--border); cursor:pointer; position:relative;
+    color:var(--text-faint); background:var(--card-solid);
+  }
+  .cal-cell.full{background:linear-gradient(145deg,#1c3a24,#12210f); border-color:rgba(61,220,114,0.5); color:#c8f7d6;}
+  .cal-cell.partial{background:#2a2810; border-color:rgba(224,195,65,0.4); color:#f2e8a8;}
+  .cal-cell.current{outline:2px solid var(--green); outline-offset:1px;}
+  .cal-cell.future{opacity:.35; cursor:default;}
+
+  /* Achievements */
+  .ach{
+    display:flex; gap:12px; align-items:center; padding:13px 14px; border-radius:var(--radius-sm);
+    background:var(--card-solid); border:1px solid var(--border); margin-bottom:8px;
+  }
+  .ach.locked{opacity:.4;}
+  .ach-emoji{font-size:22px; width:34px; text-align:center;}
+  .ach-title{font-weight:800; font-size:13.5px;}
+  .ach-desc{font-size:12px; color:var(--text-dim); margin-top:2px;}
+
+  /* History day */
+  .hist-card{margin-bottom:10px;}
+  .hist-head{display:flex; justify-content:space-between; align-items:center;}
+  .hist-grid{display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:10px;}
+  .hist-stat{font-size:12px; color:var(--text-dim);}
+  .hist-stat b{color:var(--text); font-weight:700;}
+
+  /* Nav */
+  .tabbar{
+    position:fixed; bottom:0; left:0; right:0;
+    background:rgba(10,11,10,0.92); backdrop-filter:blur(14px);
+    border-top:1px solid var(--border);
+    display:flex; padding:8px 10px calc(8px + env(safe-area-inset-bottom));
+    z-index:50;
+  }
+  .tab{
+    flex:1; display:flex; flex-direction:column; align-items:center; gap:3px;
+    padding:6px 0; color:var(--text-faint); font-size:10.5px; font-weight:700; letter-spacing:.03em;
+    cursor:pointer; border:none; background:none;
+  }
+  .tab .tab-ico{font-size:19px;}
+  .tab.active{color:var(--green);}
+
+  /* Toast / celebration */
+  .toast-wrap{
+    position:fixed; top:16px; left:0; right:0; display:flex; justify-content:center; z-index:100; pointer-events:none;
+  }
+  .toast{
+    background:linear-gradient(160deg,#14200f,#0b0d0a);
+    border:1px solid rgba(61,220,114,0.5);
+    box-shadow:0 8px 30px rgba(0,0,0,.5), 0 0 24px var(--green-glow);
+    border-radius:14px; padding:14px 20px; text-align:center; max-width:320px;
+    transform:translateY(-20px); opacity:0; transition:all .35s cubic-bezier(.2,.9,.3,1);
+  }
+  .toast.show{transform:translateY(0); opacity:1;}
+  .toast-title{font-weight:800; font-size:15px; color:var(--green);}
+  .toast-sub{font-size:12px; color:var(--text-dim); margin-top:4px;}
+
+  .xp-float{
+    position:fixed; z-index:90; font-weight:800; color:var(--green); font-size:14px; pointer-events:none;
+    animation:floatUp 1s ease forwards;
+  }
+  @keyframes floatUp{ to{ transform:translateY(-40px); opacity:0; } }
+
+  .empty{text-align:center; padding:40px 10px; color:var(--text-faint); font-size:13px;}
+
+  .btn{
+    display:block; width:100%; text-align:center; padding:13px; border-radius:12px; font-weight:700; font-size:14px;
+    border:1px solid var(--border); background:var(--card-solid); color:var(--text); cursor:pointer; margin-top:8px;
+  }
+  .btn.primary{background:linear-gradient(180deg,#2fb861,#1f8c48); border:none; color:#06170c;}
+  .btn.danger{color:var(--red); border-color:rgba(229,72,77,0.35);}
+  .row-2{display:flex; gap:10px;}
+  .row-2 .btn{flex:1;}
+
+  .modal-bg{
+    position:fixed; inset:0; background:rgba(0,0,0,.6); z-index:200; display:flex; align-items:flex-end; justify-content:center;
+  }
+  .modal{
+    background:var(--card-solid2); border:1px solid var(--border); border-radius:20px 20px 0 0;
+    max-width:520px; width:100%; padding:20px; padding-bottom:calc(24px + env(safe-area-inset-bottom));
+  }
+  .modal h3{font-size:16px; margin-bottom:6px;}
+  .modal p{font-size:13px; color:var(--text-dim); line-height:1.5; margin-bottom:14px;}
+
+  input[type=file]{display:none;}
+  ::selection{background:var(--green-glow);}
+  a{color:var(--green);}
+</style>
+</head>
+<body>
+<div id="app" class="container"></div>
+<div id="toastWrap" class="toast-wrap"></div>
+
+<script>
+/* ---------------- CONFIG ---------------- */
+const TOTAL_DAYS = 30;
+const TASKS = [
+  {id:'gym', label:'Gym Workout', emoji:'🏋️', xp:100, cat:'Training', type:'check'},
+  {id:'steps', label:'7,500 Steps', emoji:'🚶', xp:75, cat:'Training', type:'num', target:7500, unit:'steps', placeholder:'e.g. 7842'},
+  {id:'preworkout', label:'Pre-Workout Meal', emoji:'🍽️', xp:50, cat:'Meals', type:'check'},
+  {id:'postworkout', label:'Post-Workout Meal', emoji:'🍗', xp:50, cat:'Meals', type:'check'},
+  {id:'breakfast', label:'Breakfast', emoji:'🍳', xp:50, cat:'Meals', type:'check'},
+  {id:'lunch', label:'Lunch', emoji:'🍚', xp:50, cat:'Meals', type:'check'},
+  {id:'snack', label:'Snack', emoji:'🥜', xp:50, cat:'Meals', type:'check'},
+  {id:'dinner', label:'Dinner', emoji:'🍽️', xp:50, cat:'Meals', type:'check'},
+  {id:'supplements', label:'Supplements', emoji:'💊', xp:40, cat:'Nutrition', type:'check'},
+  {id:'water', label:'3.5L Water', emoji:'💧', xp:75, cat:'Nutrition', type:'num', target:3.5, unit:'L', step:0.1, placeholder:'e.g. 3.2'},
+  {id:'calories', label:'2,750+ Calories', emoji:'🔥', xp:100, cat:'Nutrition', type:'num', target:2750, unit:'kcal', placeholder:'e.g. 2890'},
+  {id:'protein', label:'200g+ Protein', emoji:'🥩', xp:100, cat:'Nutrition', type:'num', target:200, unit:'g', placeholder:'e.g. 214'},
+  {id:'skincare', label:'Skincare', emoji:'🧴', xp:40, cat:'Recovery', type:'check'},
+];
+const CATS = ['Training','Meals','Nutrition','Recovery'];
+const MAX_DAY_XP = TASKS.reduce((s,t)=>s+t.xp,0);
+const XP_PER_LEVEL = 500;
+
+const ACHIEVEMENTS = [
+  {id:'first_day', emoji:'🏆', title:'First Day', desc:'Complete Day 1', check:s=>isDayComplete(s.days[0])},
+  {id:'streak3', emoji:'🔥', title:'3 Day Streak', desc:'Complete 3 consecutive days', check:s=>s.longestStreak>=3},
+  {id:'streak7', emoji:'🔥', title:'7 Day Streak', desc:'Complete 7 consecutive days', check:s=>s.longestStreak>=7},
+  {id:'streak14', emoji:'🔥', title:'14 Day Streak', desc:'Complete 14 consecutive days', check:s=>s.longestStreak>=14},
+  {id:'streak30', emoji:'🔥', title:'30 Day Streak', desc:'Complete all 30 days', check:s=>s.longestStreak>=30},
+  {id:'training_machine', emoji:'💪', title:'Training Machine', desc:'Complete 10 Gym Workout tasks', check:s=>s.days.filter(d=>d.tasks.gym).length>=10},
+  {id:'hydrated', emoji:'💧', title:'Hydrated', desc:'Hit 3.5L water for 7 days', check:s=>s.days.filter(d=>d.tasks.water).length>=7},
+  {id:'protein_beast', emoji:'🥩', title:'Protein Beast', desc:'Hit 200g+ protein for 7 days', check:s=>s.days.filter(d=>d.tasks.protein).length>=7},
+  {id:'calorie_surplus', emoji:'🔥', title:'Calorie Surplus', desc:'Hit 2,750+ calories for 7 days', check:s=>s.days.filter(d=>d.tasks.calories).length>=7},
+  {id:'perfect_week', emoji:'💯', title:'Perfect Week', desc:'Complete every task for 7 consecutive days', check:s=>s.longestStreak>=7},
+  {id:'bulk_complete', emoji:'🏆', title:'BULK COMPLETE', desc:'Complete the entire 30-day challenge', check:s=>s.days.every(isDayComplete)},
+];
+
+/* ---------------- STATE ---------------- */
+const STORAGE_KEY = 'bulk30_state_v1';
+
+function newDay(n){
+  const tasks={}; TASKS.forEach(t=>tasks[t.id]=false);
+  const values={steps:0,water:0,calories:0,protein:0};
+  return {day:n, tasks, values, xp:0, perfect:false};
+}
+function freshState(){
+  return {
+    startDate: new Date().toISOString(),
+    days: Array.from({length:TOTAL_DAYS}, (_,i)=>newDay(i+1)),
+    totalXP:0, longestStreak:0, currentStreak:0,
+    achievements:{}, challengeNumber:1,
+  };
+}
+function loadState(){
+  try{
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if(!raw) return freshState();
+    const s = JSON.parse(raw);
+    if(!s.days || s.days.length!==TOTAL_DAYS) return freshState();
+    return s;
+  }catch(e){ return freshState(); }
+}
+function saveState(){ localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+
+let state = loadState();
+let view = 'home'; // home | calendar | achievements
+let selectedDay = getCurrentDayNumber();
+let pendingToasts = [];
+
+/* ---------------- LOGIC ---------------- */
+function getCurrentDayNumber(){
+  const start = new Date(state ? state.startDate : new Date());
+  const now = new Date();
+  const diff = Math.floor((stripTime(now) - stripTime(start)) / 86400000);
+  return Math.min(TOTAL_DAYS, Math.max(1, diff+1));
+}
+function stripTime(d){ const x=new Date(d); x.setHours(0,0,0,0); return x; }
+
+function isDayComplete(day){ return TASKS.every(t=>day.tasks[t.id]); }
+function dayTaskCount(day){ return TASKS.filter(t=>day.tasks[t.id]).length; }
+function dayXP(day){ return TASKS.reduce((s,t)=> s + (day.tasks[t.id]? t.xp:0), 0); }
+function dayPct(day){ return Math.round(dayTaskCount(day)/TASKS.length*100); }
+
+function recompute(){
+  // recompute per-day xp/perfect + totals + streaks
+  let total=0, running=0, longest=state.longestStreak||0;
+  const curDay = getCurrentDayNumber();
+  state.days.forEach((d,i)=>{
+    d.xp = dayXP(d);
+    d.perfect = isDayComplete(d);
+    total += d.xp;
+    if(i < curDay){ // only days reached so far count toward the streak chain
+      if(d.perfect){ running++; longest=Math.max(longest,running); }
+      else { running=0; }
+    }
+  });
+  state.totalXP = total;
+  state.currentStreak = running;
+  state.longestStreak = Math.max(state.longestStreak||0, longest);
+  // achievements
+  ACHIEVEMENTS.forEach(a=>{
+    if(!state.achievements[a.id] && a.check(state)){
+      state.achievements[a.id] = new Date().toISOString();
+      pendingToasts.push({title:`🏆 Achievement Unlocked`, sub:a.title});
+    }
+  });
+}
+
+function levelInfo(xp){
+  const level = Math.floor(xp / XP_PER_LEVEL) + 1;
+  const into = xp - (level-1)*XP_PER_LEVEL;
+  const toNext = XP_PER_LEVEL - into;
+  return {level, into, need:XP_PER_LEVEL, toNext};
+}
+
+function toggleTask(dayNum, taskId){
+  const day = state.days[dayNum-1];
+  const t = TASKS.find(x=>x.id===taskId);
+  const wasComplete = isDayComplete(day);
+  day.tasks[taskId] = !day.tasks[taskId];
+  const prevLevel = levelInfo(state.totalXP).level;
+  recompute();
+  const newLevel = levelInfo(state.totalXP).level;
+  if(newLevel>prevLevel){ pendingToasts.push({title:`⭐ LEVEL UP!`, sub:`You reached Level ${newLevel}`}); }
+  if(!wasComplete && isDayComplete(day)){
+    pendingToasts.push({title:`DAY COMPLETE 🎉`, sub:`${TASKS.length} / ${TASKS.length} · +${day.xp} XP · 🔥 Streak ${state.currentStreak}`});
+  }
+  saveState();
+  render();
+  flushToasts();
+}
+
+function updateNumeric(dayNum, taskId, rawVal){
+  const day = state.days[dayNum-1];
+  const t = TASKS.find(x=>x.id===taskId);
+  let val = parseFloat(rawVal);
+  if(isNaN(val) || val<0) val = 0;
+  day.values[taskId] = val;
+  const wasComplete = isDayComplete(day);
+  day.tasks[taskId] = val >= t.target;
+  const prevLevel = levelInfo(state.totalXP).level;
+  recompute();
+  const newLevel = levelInfo(state.totalXP).level;
+  if(newLevel>prevLevel){ pendingToasts.push({title:`⭐ LEVEL UP!`, sub:`You reached Level ${newLevel}`}); }
+  if(!wasComplete && isDayComplete(day)){
+    pendingToasts.push({title:`DAY COMPLETE 🎉`, sub:`${TASKS.length} / ${TASKS.length} · +${day.xp} XP · 🔥 Streak ${state.currentStreak}`});
+  }
+  saveState();
+  flushToasts();
+}
+
+function flushToasts(){
+  if(pendingToasts.length===0) return;
+  const t = pendingToasts.shift();
+  showToast(t.title, t.sub);
+  setTimeout(flushToasts, 2200);
+}
+function showToast(title, sub){
+  const wrap = document.getElementById('toastWrap');
+  const el = document.createElement('div');
+  el.className='toast';
+  el.innerHTML = `<div class="toast-title">${title}</div><div class="toast-sub">${sub}</div>`;
+  wrap.appendChild(el);
+  requestAnimationFrame(()=> el.classList.add('show'));
+  setTimeout(()=>{ el.classList.remove('show'); setTimeout(()=>el.remove(),400); }, 1900);
+}
+
+function resetChallenge(){
+  state = freshState();
+  selectedDay = 1;
+  saveState();
+  render();
+}
+function exportData(){
+  const blob = new Blob([JSON.stringify(state,null,2)], {type:'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href=url; a.download = `bulk30-backup-${new Date().toISOString().slice(0,10)}.json`;
+  document.body.appendChild(a); a.click(); a.remove();
+  URL.revokeObjectURL(url);
+}
+function importData(file){
+  const reader = new FileReader();
+  reader.onload = e=>{
+    try{
+      const parsed = JSON.parse(e.target.result);
+      if(!parsed.days || parsed.days.length!==TOTAL_DAYS) throw new Error('bad file');
+      state = parsed;
+      recompute(); saveState(); render();
+      showToast('Import successful', 'Your progress has been restored');
+    }catch(err){ showToast('Import failed', 'That file could not be read'); }
+  };
+  reader.readAsText(file);
+}
+
+/* ---------------- RENDER ---------------- */
+function esc(s){ return String(s); }
+
+function render(){
+  recompute(); saveState();
+  const app = document.getElementById('app');
+  const curDay = getCurrentDayNumber();
+  if(selectedDay > curDay) selectedDay = curDay;
+  let html = topBar();
+  if(view==='home') html += renderHome(curDay);
+  else if(view==='calendar') html += renderCalendar(curDay);
+  else if(view==='achievements') html += renderAchievements();
+  else if(view==='settings') html += renderSettings();
+  html += tabBar();
+  app.innerHTML = html;
+  bindEvents();
+}
+
+function topBar(){
+  return `<div class="top-row">
+    <div class="brand">30 DAY <b>BULK</b></div>
+    <button class="icon-btn" id="settingsBtn">⚙️</button>
+  </div>`;
+}
+
+function tabBar(){
+  const tabs = [
+    {id:'home', ico:'🏠', label:'HOME'},
+    {id:'calendar', ico:'📅', label:'CALENDAR'},
+    {id:'achievements', ico:'🏆', label:'BADGES'},
+  ];
+  return `<div class="tabbar">${tabs.map(t=>`
+    <button class="tab ${view===t.id?'active':''}" data-view="${t.id}">
+      <span class="tab-ico">${t.ico}</span>${t.label}
+    </button>`).join('')}</div>`;
+}
+
+function renderHome(curDay){
+  const day = state.days[selectedDay-1];
+  const pct = dayPct(day);
+  const overallDone = state.days.filter(isDayComplete).length;
+  const overallPct = Math.round(overallDone/TOTAL_DAYS*100);
+  const lvl = levelInfo(state.totalXP);
+
+  let html = `
+  <div class="card">
+    <div class="hero-top">
+      <div>
+        <div class="hero-label">30 Day Bulk</div>
+        <div class="hero-day">DAY ${curDay}<span> / ${TOTAL_DAYS}</span></div>
+      </div>
+      <div class="streak-pill">🔥 ${state.currentStreak} DAY STREAK</div>
+    </div>
+    <div class="bar-track"><div class="bar-fill" style="width:${overallPct}%"></div></div>
+    <div class="bar-sub"><span>${overallDone} days completed</span><span class="bar-pct">${overallPct}%</span></div>
+  </div>
+
+  <div class="stat-row">
+    <div class="stat-card">
+      <div class="stat-label">Today's XP</div>
+      <div class="stat-value green">${day.xp}</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Total XP</div>
+      <div class="stat-value">${state.totalXP.toLocaleString()}</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Longest Streak</div>
+      <div class="stat-value">${state.longestStreak}d</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="level-row">
+      <div class="level-badge">${lvl.level}</div>
+      <div class="level-info">
+        <div class="level-title">LEVEL ${lvl.level}</div>
+        <div class="level-sub">${lvl.into} / ${lvl.need} XP · ${lvl.toNext} XP to Level ${lvl.level+1}</div>
+      </div>
+    </div>
+    <div class="bar-track"><div class="bar-fill" style="width:${(lvl.into/lvl.need*100)}%"></div></div>
+  </div>
+
+  <div class="card">
+    <div class="today-head">
+      <div class="today-title">Day ${selectedDay} Progress</div>
+      <div style="text-align:right;">
+        <div class="today-pct">${pct}%</div>
+        <div class="today-count">${dayTaskCount(day)} / ${TASKS.length} tasks</div>
+      </div>
+    </div>
+    <div class="bar-track"><div class="bar-fill" style="width:${pct}%"></div></div>
+  </div>
+  `;
+
+  CATS.forEach(cat=>{
+    html += `<div class="section-label">${cat}</div>`;
+    TASKS.filter(t=>t.cat===cat).forEach(t=>{
+      if(t.type==='check'){
+        const done = day.tasks[t.id];
+        html += `<div class="task ${done?'done':''}" data-task="${t.id}">
+          <div class="task-emoji">${t.emoji}</div>
+          <div class="task-label">${t.label}</div>
+          <div class="task-xp">+${t.xp} XP</div>
+          <div class="checkmark">✓</div>
+        </div>`;
+      } else {
+        const val = day.values[t.id] || 0;
+        const done = day.tasks[t.id];
+        const mpct = Math.min(100, Math.round(val/t.target*100));
+        html += `<div class="task numeric ${done?'done':''}">
+          <div class="numeric-top">
+            <div class="task-emoji">${t.emoji}</div>
+            <div class="task-label">${t.label}</div>
+            <div class="task-xp">+${t.xp} XP</div>
+            <div class="checkmark">✓</div>
+          </div>
+          <div class="numeric-inputs">
+            <input type="number" inputmode="decimal" step="${t.step||1}" min="0" placeholder="${t.placeholder}" value="${val||''}" data-numeric="${t.id}">
+            <div class="numeric-unit">${t.unit} / ${t.target}${t.unit==='L'?'L':(t.unit==='g'?'g':'')}</div>
+          </div>
+          <div class="mini-bar"><div class="mini-bar-fill" style="width:${mpct}%"></div></div>
+        </div>`;
+      }
+    });
+  });
+
+  return html;
+}
+
+function renderCalendar(curDay){
+  let html = `<div class="card">
+    <div class="hero-label">30 Day Calendar</div>
+    <p style="font-size:12px;color:var(--text-dim);margin-top:6px;">Tap a day to view details. Green = complete, yellow = partial.</p>
+    <div class="cal-grid" style="margin-top:14px;">
+      ${state.days.map((d,i)=>{
+        const n=i+1;
+        const p = dayPct(d);
+        let cls='';
+        if(n>curDay) cls='future';
+        else if(p===100) cls='full';
+        else if(p>0) cls='partial';
+        if(n===selectedDay) cls+=' current';
+        return `<div class="cal-cell ${cls}" data-day="${n}">${n}</div>`;
+      }).join('')}
+    </div>
+  </div>`;
+
+  const day = state.days[selectedDay-1];
+  const p = dayPct(day);
+  html += `<div class="card hist-card">
+    <div class="hist-head">
+      <div>
+        <div class="hero-label">Day ${selectedDay}</div>
+        <div class="hero-day" style="font-size:22px;">${p}% ${p===100?'<span style="color:var(--green);font-size:13px;">🔥 Perfect</span>':''}</div>
+      </div>
+      <div style="text-align:right;">
+        <div class="stat-value green" style="font-size:18px;">${day.xp} XP</div>
+        <div class="today-count">${dayTaskCount(day)} / ${TASKS.length} tasks</div>
+      </div>
+    </div>
+    <div class="bar-track"><div class="bar-fill" style="width:${p}%"></div></div>
+    <div class="hist-grid">
+      <div class="hist-stat">💧 Water <b>${day.values.water||0}L</b> / 3.5L</div>
+      <div class="hist-stat">🚶 Steps <b>${(day.values.steps||0).toLocaleString()}</b> / 7,500</div>
+      <div class="hist-stat">🔥 Calories <b>${day.values.calories||0}</b> / 2,750</div>
+      <div class="hist-stat">🥩 Protein <b>${day.values.protein||0}g</b> / 200g</div>
+    </div>
+  </div>`;
+
+  html += `<div class="section-label">Tasks</div>`;
+  TASKS.forEach(t=>{
+    const done = day.tasks[t.id];
+    html += `<div class="ach" style="opacity:${done?1:.45}">
+      <div class="ach-emoji">${done?'✅':'⬜'}</div>
+      <div><div class="ach-title">${t.label}</div></div>
+    </div>`;
+  });
+
+  if(selectedDay <= curDay){
+    html += `<button class="btn" id="editDayBtn">Edit this day on Home</button>`;
+  }
+
+  return html;
+}
+
+function renderAchievements(){
+  let html = `<div class="card">
+    <div class="hero-label">Achievements</div>
+    <div class="hero-day" style="font-size:24px;">${Object.keys(state.achievements).length} / ${ACHIEVEMENTS.length}</div>
+    <div class="bar-track"><div class="bar-fill" style="width:${Object.keys(state.achievements).length/ACHIEVEMENTS.length*100}%"></div></div>
+  </div>`;
+  html += `<div class="section-label">All Badges</div>`;
+  ACHIEVEMENTS.forEach(a=>{
+    const unlocked = !!state.achievements[a.id];
+    html += `<div class="ach ${unlocked?'':'locked'}">
+      <div class="ach-emoji">${a.emoji}</div>
+      <div>
+        <div class="ach-title">${a.title}</div>
+        <div class="ach-desc">${a.desc}</div>
+      </div>
+    </div>`;
+  });
+  return html;
+}
+
+function renderSettings(){
+  return `<div class="card">
+    <div class="hero-label">Data</div>
+    <p style="font-size:12px;color:var(--text-dim);margin-top:8px;">Your progress is saved automatically in this browser. Back it up any time.</p>
+    <button class="btn primary" id="exportBtn">Export Progress</button>
+    <button class="btn" id="importBtn">Import Progress</button>
+    <input type="file" id="importFile" accept="application/json">
+  </div>
+  <div class="card">
+    <div class="hero-label" style="color:var(--red);">Danger Zone</div>
+    <p style="font-size:12px;color:var(--text-dim);margin-top:8px;">Starting a new challenge resets all 30 days. Export first if you want to keep this run.</p>
+    <button class="btn danger" id="resetBtn">Start New 30-Day Challenge</button>
+  </div>
+  <button class="btn" id="backBtn">← Back to Home</button>`;
+}
+
+/* ---------------- EVENTS ---------------- */
+function bindEvents(){
+  document.querySelectorAll('.tab').forEach(el=>{
+    el.onclick = ()=>{ view = el.dataset.view; render(); };
+  });
+  const settingsBtn = document.getElementById('settingsBtn');
+  if(settingsBtn) settingsBtn.onclick = ()=>{ view='settings'; render(); };
+  const backBtn = document.getElementById('backBtn');
+  if(backBtn) backBtn.onclick = ()=>{ view='home'; render(); };
+
+  document.querySelectorAll('.task[data-task]').forEach(el=>{
+    el.onclick = ()=> toggleTask(selectedDay, el.dataset.task);
+  });
+  document.querySelectorAll('[data-numeric]').forEach(el=>{
+    el.onchange = ()=> updateNumeric(selectedDay, el.dataset.numeric, el.value);
+    el.onblur = ()=> updateNumeric(selectedDay, el.dataset.numeric, el.value);
+  });
+  document.querySelectorAll('.cal-cell[data-day]').forEach(el=>{
+    el.onclick = ()=>{
+      const n = parseInt(el.dataset.day);
+      if(n <= getCurrentDayNumber()){ selectedDay = n; render(); }
+    };
+  });
+  const editDayBtn = document.getElementById('editDayBtn');
+  if(editDayBtn) editDayBtn.onclick = ()=>{ view='home'; render(); };
+
+  const exportBtn = document.getElementById('exportBtn');
+  if(exportBtn) exportBtn.onclick = exportData;
+  const importBtn = document.getElementById('importBtn');
+  const importFile = document.getElementById('importFile');
+  if(importBtn) importBtn.onclick = ()=> importFile.click();
+  if(importFile) importFile.onchange = e=>{ if(e.target.files[0]) importData(e.target.files[0]); };
+
+  const resetBtn = document.getElementById('resetBtn');
+  if(resetBtn) resetBtn.onclick = ()=>{
+    const modalHtml = `<div class="modal-bg" id="confirmModal">
+      <div class="modal">
+        <h3>Start a new 30-day challenge?</h3>
+        <p>This will reset your current challenge — all 30 days, XP, streaks, and achievements. Export your progress first if you want to keep it.</p>
+        <div class="row-2">
+          <button class="btn" id="cancelReset">Cancel</button>
+          <button class="btn danger" id="confirmReset">Reset</button>
+        </div>
+      </div>
+    </div>`;
+    document.body.insertAdjacentHTML('beforeend', modalHtml);
+    document.getElementById('cancelReset').onclick = ()=> document.getElementById('confirmModal').remove();
+    document.getElementById('confirmReset').onclick = ()=>{ document.getElementById('confirmModal').remove(); resetChallenge(); view='home'; render(); };
+  };
+}
+
+render();
+</script>
+</body>
+</html>
